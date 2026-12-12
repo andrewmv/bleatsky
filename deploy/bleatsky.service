@@ -1,0 +1,20 @@
+# Bare-metal alternative to docker-compose, if you would rather not containerise.
+# Install to /etc/systemd/system/ alongside bleatsky-worker.service.
+[Unit]
+Description=Bleatsky feed generator
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=bleatsky
+WorkingDirectory=/opt/bleatsky/service
+EnvironmentFile=/opt/bleatsky/.env
+ExecStart=/usr/bin/node dist/src/index.js
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

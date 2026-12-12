@@ -1,0 +1,60 @@
+# Local build. To push the images to a registry and deploy from there, set
+# BLEATSKY_IMAGE_PREFIX (e.g. registry.example.com/bleatsky) in .env and see
+# deploy/docker-compose.registry.yml.
+#
+# Both services must share a host: they share one SQLite file, and SQLite over a
+# network filesystem is not safe.
+
+services:
+  service:
+    build:
+      context: .
+      dockerfile: service/Dockerfile
+    image: ${BLEATSKY_IMAGE_PREFIX:-bleatsky}-service:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      BLEATSKY_DB_PATH: /data/bleatsky.db
+      BLEATSKY_SCHEMA_PATH: /app/schema
+      WORKER_BASE_URL: http://worker:3301
+      FEEDGEN_LISTENHOST: 0.0.0.0
+      FEEDGEN_PORT: 3300
+    volumes:
+      - bleatsky-data:/data
+    ports:
+      # Your reverse proxy forwards here. The unauthenticated web UI is on this port
+      # too, so never expose it to the internet directly. If the proxy runs on this
+      # host, "127.0.0.1:3300:3300" keeps it off the network entirely.
+      - "3300:3300"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3300/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  worker:
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+    image: ${BLEATSKY_IMAGE_PREFIX:-bleatsky}-worker:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      BLEATSKY_DB_PATH: /data/bleatsky.db
+      MEDIA_CACHE_DIR: /data/media-cache
+      WORKER_PORT: 3301
+      # Must bind all interfaces so the service container can reach it.
+      WORKER_HOST: 0.0.0.0
+      # Assumes Ollama runs on this host; change it to use a model server elsewhere. extra_hosts maps the name on Linux, where
+      # host.docker.internal is not provided by default.
+      LLM_BASE_URL: http://host.docker.internal:11434/v1
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - bleatsky-data:/data
+    depends_on:
+      - service
+
+volumes:
+  bleatsky-data:

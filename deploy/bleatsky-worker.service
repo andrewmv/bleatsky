@@ -1,0 +1,18 @@
+[Unit]
+Description=Bleatsky classification worker
+After=network-online.target ollama.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=bleatsky
+WorkingDirectory=/opt/bleatsky/worker
+EnvironmentFile=/opt/bleatsky/.env
+ExecStart=/opt/bleatsky/worker/.venv/bin/python -m bleatsky_worker.main
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

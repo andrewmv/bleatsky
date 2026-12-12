@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bleatsky</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header>
+    <h1>Bleatsky</h1>
+    <div id="status" class="status">loading…</div>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="criteria" class="active">Criteria</button>
+    <button data-tab="log">Decision log</button>
+    <button data-tab="bench">Test bench</button>
+    <button data-tab="overrides">Overrides</button>
+  </nav>
+
+  <main>
+    <section id="tab-criteria" class="tab active">
+      <p class="hint">
+        Yes/no questions asked of every post. A post is hidden when <em>any</em>
+        enabled question answers yes at or above its confidence threshold.
+      </p>
+      <form id="new-criterion">
+        <input name="question" placeholder="Is this post promoting …?" required>
+        <label>threshold <input name="threshold" type="number" min="0" max="1" step="0.05" value="0.5"></label>
+        <button type="submit">Add</button>
+      </form>
+      <div id="criteria-list"></div>
+      <p class="hint">
+        Editing a criterion never re-judges anything on its own. New posts are
+        classified under the current criteria as they arrive; older ones keep the
+        verdict they already have until you re-run them here.
+      </p>
+      <div class="row">
+        <button id="requeue-feed" title="Re-judge every post the feed can serve">
+          Re-classify the whole feed window (<span id="feed-window-label">…</span>)
+        </button>
+        <button id="requeue-stale" class="secondary"
+                title="Re-judge only posts inside the re-classification window">
+          Re-run recent only (<span id="reclassify-window-label">…</span>)
+        </button>
+        <button id="requeue-errors" class="secondary">Retry failed posts</button>
+        <button id="requeue-all" class="secondary"
+                title="Ignore every horizon and re-judge back to the retention limit">
+          Re-run all retained
+        </button>
+      </div>
+      <div class="row"><span id="requeue-result" class="hint"></span></div>
+    </section>
+
+    <section id="tab-log" class="tab">
+      <div class="row">
+        <label>show
+          <select id="log-filter">
+            <option value="all">everything</option>
+            <option value="hidden">hidden only</option>
+            <option value="shown">shown only</option>
+            <option value="unjudged">not yet judged</option>
+            <option value="passed">passed unjudged (too many images)</option>
+            <option value="inherited">hidden by inheritance</option>
+          </select>
+        </label>
+        <button id="log-refresh" class="secondary">Refresh</button>
+      </div>
+      <div id="log-list"></div>
+      <div class="row">
+        <button id="log-more" class="secondary">Load more</button>
+      </div>
+    </section>
+
+    <section id="tab-bench" class="tab">
+      <p class="hint">
+        Runs the current criteria against text you paste, right now, without
+        recording a verdict. Use it to tune wording before committing to it.
+      </p>
+      <form id="bench-form">
+        <textarea name="text" rows="5" placeholder="Paste post text here…"></textarea>
+        <input name="image_urls" placeholder="optional cdn.bsky.app image URL(s), comma separated">
+        <button type="submit">Classify</button>
+      </form>
+      <div id="bench-result"></div>
+    </section>
+
+    <section id="tab-overrides" class="tab">
+      <p class="hint">Manual rules. A post rule beats an author rule; both beat the model.</p>
+      <div id="overrides-list"></div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

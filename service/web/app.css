@@ -1,0 +1,143 @@
+:root {
+  --bg: #14161a;
+  --panel: #1c1f26;
+  --panel-2: #23272f;
+  --line: #313743;
+  --text: #e6e8ec;
+  --muted: #9aa3b2;
+  --accent: #5aa9e6;
+  --hide: #e2687a;
+  --show: #5fbf7f;
+  --warn: #d9a441;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --panel-2: #f0f2f5;
+    --line: #d9dde4;
+    --text: #1b1f26;
+    --muted: #5d6675;
+    --accent: #1f6fb2;
+    --hide: #b3283c;
+    --show: #1f7a44;
+    --warn: #8a5a00;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+header {
+  display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap;
+  padding: 1rem 1.25rem; border-bottom: 1px solid var(--line);
+}
+h1 { font-size: 1.1rem; margin: 0; letter-spacing: .02em; }
+
+.status { color: var(--muted); font-size: .85rem; margin-left: auto; }
+.status .bad { color: var(--hide); }
+.status .good { color: var(--show); }
+
+.tabs { display: flex; gap: .25rem; padding: .6rem 1.25rem 0; border-bottom: 1px solid var(--line); }
+.tabs button {
+  background: none; border: 1px solid transparent; border-bottom: none;
+  color: var(--muted); padding: .45rem .8rem; cursor: pointer;
+  border-radius: 6px 6px 0 0; font: inherit;
+}
+.tabs button.active { background: var(--panel); color: var(--text); border-color: var(--line); }
+
+main { padding: 1.25rem; max-width: 62rem; }
+.tab { display: none; }
+.tab.active { display: block; }
+
+.hint { color: var(--muted); font-size: .88rem; max-width: 46rem; }
+
+form { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin: 1rem 0; }
+input, select, textarea, button {
+  font: inherit; color: var(--text); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 6px; padding: .45rem .6rem;
+}
+input[name="question"], input[name="image_urls"] { flex: 1 1 22rem; }
+textarea { flex: 1 1 100%; resize: vertical; }
+label { color: var(--muted); font-size: .85rem; display: flex; align-items: center; gap: .35rem; }
+label input[type="number"] { width: 5rem; }
+
+button { cursor: pointer; background: var(--accent); border-color: var(--accent); color: #fff; }
+button.secondary { background: var(--panel-2); border-color: var(--line); color: var(--text); }
+button:disabled { opacity: .5; cursor: default; }
+
+.row { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin: 1rem 0; }
+
+.card {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 8px; padding: .8rem 1rem; margin-bottom: .7rem;
+}
+.card.hidden-post { border-left: 3px solid var(--hide); }
+.card.shown-post { border-left: 3px solid var(--show); }
+.card.pending-post { border-left: 3px solid var(--muted); }
+
+.card header { padding: 0; border: none; gap: .6rem; margin-bottom: .4rem; }
+.meta { color: var(--muted); font-size: .8rem; display: flex; gap: .7rem; flex-wrap: wrap; }
+.post-text { white-space: pre-wrap; margin: .4rem 0; }
+
+.verdict { font-weight: 600; font-size: .85rem; }
+.verdict.hide { color: var(--hide); }
+.verdict.show { color: var(--show); }
+.verdict.pending { color: var(--muted); }
+
+.reasons { margin: .5rem 0 0; padding: 0; list-style: none; font-size: .86rem; }
+.reasons li {
+  padding: .3rem 0 .3rem .55rem;
+  border-top: 1px dashed var(--line);
+  border-left: 3px solid transparent;
+  color: var(--muted);
+}
+/* Which criterion fired is the question you bring to this log, so it gets the
+   loudest treatment; a near miss is the next most useful, because it is the one
+   a threshold tweak would flip. */
+.reasons li.r-hit     { border-left-color: var(--hide); color: var(--text); }
+.reasons li.r-near    { border-left-color: var(--warn); }
+.reasons li.r-clear   { border-left-color: var(--show); }
+.reasons li.r-unknown { border-left-color: var(--muted); border-left-style: dotted; }
+
+.reasons .q { color: var(--text); }
+.reasons .conf { font-variant-numeric: tabular-nums; }
+
+/* The badge carries the verdict in words as well as colour, so the log stays
+   readable without relying on colour vision. */
+.tag {
+  display: inline-block;
+  min-width: 3.4rem;
+  text-align: center;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  padding: .05rem .3rem;
+  margin-right: .5rem;
+  border-radius: 3px;
+  border: 1px solid currentColor;
+  vertical-align: .05em;
+}
+.r-hit     .tag { color: var(--hide); }
+.r-near    .tag { color: var(--warn); }
+.r-clear   .tag { color: var(--show); }
+.r-unknown .tag { color: var(--muted); }
+
+.thumbs { display: flex; gap: .4rem; flex-wrap: wrap; margin: .5rem 0; }
+.thumbs img { height: 90px; border-radius: 6px; border: 1px solid var(--line); }
+
+.criterion { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.criterion input[type="text"] { flex: 1 1 24rem; }
+.criterion .id { color: var(--muted); font-size: .75rem; font-family: ui-monospace, monospace; }
+
+.link { color: var(--accent); text-decoration: none; }
+.link:hover { text-decoration: underline; }
+pre { background: var(--panel-2); padding: .7rem; border-radius: 6px; overflow-x: auto; font-size: .82rem; }
+.empty { color: var(--muted); padding: 1.5rem 0; }
